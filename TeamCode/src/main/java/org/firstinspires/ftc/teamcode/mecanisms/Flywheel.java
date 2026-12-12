@@ -23,6 +23,8 @@ import org.firstinspires.ftc.teamcode.helpers.RobotConfig;
 import org.firstinspires.ftc.teamcode.helpers.VelocityCompensationCalculator;
 import org.firstinspires.ftc.teamcode.opmodes.teleop.Tele;
 
+import java.util.Iterator;
+
 import dev.nextftc.control.feedback.PIDCoefficients;
 import dev.nextftc.hardware.RobotController;
 import dev.nextftc.hardware.actuators.NextMotor;
@@ -41,7 +43,7 @@ import dev.nextftc.units.unittypes.AngularVelocityUnit;
 public class Flywheel implements Mechanism {
     private final NextMotor shooterMotorL = new NextMotor("leftFlywheel");
     private final NextMotor shooterMotorR = new NextMotor("rightFlywheel");
-    private final VoltageSensor voltageSensor;
+    private VoltageSensor voltageSensor;
 
     public static double kS = 0.09, kV = 0.000059, kP = 0.004;
     private boolean activated = true;
@@ -56,8 +58,6 @@ public class Flywheel implements Mechanism {
         shooterMotorR.follow(shooterMotorL, NextMotor.Direction.REVERSE);
 
         shooterMotorL.setAnglePerCount(Rotations.of(1));
-
-        voltageSensor = RobotController.hardwareMap().get(VoltageSensor.class, "Control Hub");
     }
 
 
@@ -84,8 +84,12 @@ public class Flywheel implements Mechanism {
                         + (kP * (targetVelocity - measuredVelocity))
                         + kS;
 
-        double batteryVoltage = voltageSensor.getVoltage();
-        power *= (12.0 / batteryVoltage);
+        VoltageSensor sensor = getVoltageSensor();
+        if(sensor != null) {
+            double batteryVoltage = voltageSensor.getVoltage();
+            if (batteryVoltage > 0)
+                power *= (12.0 / batteryVoltage);
+        }
 
         setPower(Math.max(Math.min(power, 1.0), -1.0));
     }
@@ -132,14 +136,26 @@ public class Flywheel implements Mechanism {
         Telemetry.log("Current Flywheel Vel", getCurrentAngularVel().getMagnitude());
         Telemetry.log("Target Flywheel Vel", getTargetAngularVelocity().getMagnitude());
 
+        VoltageSensor sensor = getVoltageSensor();
+        if(sensor != null) {
+            Telemetry.log("Voltage", sensor.getVoltage());
+        }
 
-        Telemetry.log("Voltage", voltageSensor.getVoltage());
-
-        Telemetry.log("Ticks/Second Target", getTargetAngularVelocity());
+        Telemetry.log("Ticks/Second Target  ", getTargetAngularVelocity());
         Telemetry.log("Ticks/Second Actual", shooterMotorL.getEncoderVelocity());
 
         Telemetry.log("Flywheel Throttle", power);
         Telemetry.log("Flywheel Velocity Error", error);
+    }
+
+    private VoltageSensor getVoltageSensor() {
+        if(voltageSensor == null) {
+            Iterator<VoltageSensor> sensors = RobotController.hardwareMap().voltageSensor.iterator();
+            if(sensors.hasNext())
+                voltageSensor = sensors.next();
+        }
+
+        return voltageSensor;
     }
 
 }
