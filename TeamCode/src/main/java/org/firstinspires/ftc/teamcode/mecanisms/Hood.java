@@ -75,6 +75,7 @@ public class Hood implements Mechanism {
 
     @Override
     public void periodic() {
-        setHoodAngle(VelocityCompensationCalculator.getHoodAngle());
+
+//        setHoodAngle(VelocityCompensationCalculator.getHoodAngle());
     }
 }

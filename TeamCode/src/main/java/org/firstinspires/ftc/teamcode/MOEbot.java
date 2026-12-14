@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.mecanisms.Flywheel;
 import org.firstinspires.ftc.teamcode.mecanisms.GateServo;
 import org.firstinspires.ftc.teamcode.mecanisms.Hood;
 import org.firstinspires.ftc.teamcode.mecanisms.Intake;
+import org.firstinspires.ftc.teamcode.mecanisms.Shooter;
 import org.firstinspires.ftc.teamcode.mecanisms.Turret;
 import org.firstinspires.ftc.teamcode.pedropathing.Constants;
 
@@ -36,6 +37,7 @@ public class MOEbot implements NextRobot {
     private final Flywheel flywheel = new Flywheel();
     private final GateServo gateServo = new GateServo();
     private final Intake intake = new Intake();
+    private final Shooter shooter = new Shooter();
 
     public MOEbot (){
         //voltageSensor = hardwareMap.voltageSensor.iterator().next();
@@ -65,6 +67,7 @@ public class MOEbot implements NextRobot {
         return gateServo;
     }
     public Intake getIntake() { return intake; }
+    public Shooter getShooter() { return shooter; }
 
     public void startDrive(Gamepad gamepad) {
         drivetrain.startDrive(gamepad, getFollower());
@@ -88,7 +91,8 @@ public class MOEbot implements NextRobot {
                 turret,
                 flywheel,
                 gateServo,
-                intake
+                intake,
+                shooter
         );
     }
 }

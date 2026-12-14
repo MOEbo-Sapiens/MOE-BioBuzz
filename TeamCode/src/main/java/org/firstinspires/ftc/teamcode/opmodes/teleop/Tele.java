@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.helpers.VelocityCompensationCalculator;
 import dev.nextftc.robot.Telemetry;
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.robot.opmode.NextTeleop;
+import dev.nextftc.robot.triggers.CommandGamepad;
+import dev.nextftc.robot.triggers.Trigger;
 
 @NextTeleop(name = "Tele")
 public class Tele extends NextOpMode {
@@ -49,8 +51,20 @@ public class Tele extends NextOpMode {
     @Override
     public void start() {
         robot.startDrive(gamepad1);
-        robot.getFlywheel().activate().schedule();
-        robot.getTurret().activate().schedule();
+        // Very hacky. Work on abstracting away later...
+        Trigger.Companion.getDefaultEventLoop().clear();
+        CommandGamepad gp1 = new CommandGamepad(gamepad1);
+
+        //Intake
+        gp1.leftBumper().onTrue(robot.getIntake().runIntake(1));
+        gp1.rightBumper().onTrue(robot.getIntake().runIntake(-1));
+        gp1.leftBumper().or(gp1.rightBumper()).onFalse(robot.getIntake().runIntake(0));
+
+//        robot.getFlywheel().activate().schedule();
+//        robot.getTurret().activate().schedule();
+
+//        robot.getShooter();
+
         //setPoses();
 
         //setColor();
@@ -63,6 +77,10 @@ public class Tele extends NextOpMode {
     @Override
     public void periodic() {
         robot.getFollower().update();
+
+        //TODO Test
+        if(robot.getIntake().isBeamBroken()) gamepad1.rumble(50);
+
         Telemetry.log("gamepady", gamepad1.left_stick_y);
         Telemetry.log("position", robot.getFollower().pose());
     }
